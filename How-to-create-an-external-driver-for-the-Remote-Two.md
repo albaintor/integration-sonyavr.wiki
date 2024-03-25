@@ -4,6 +4,7 @@
 * Install docker desktop on your PC
 
 ## Creation of the Docker Image
+The creation of the docker image has to be done only once and is independent from the updates of the integration drivers
 
 ### Create the following file named `DockerFile`
 

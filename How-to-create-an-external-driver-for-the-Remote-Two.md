@@ -186,13 +186,17 @@ You should see the new image in Docker Desktop :
 
 ## Export the Docker image to a file
 The image has been created and added to docker desktop, now it has to be exported in an archive file in order to import it on your NAS or system which will be hosting the VMs
+
 `docker save uc-python:latest -o ucpython`
+
 You will get an archive file named `ucpython`
 
 ## Import the Docker image into your NAS
 Copy the previous image file into your NAS
 Launch your Container application (Container Manager for Synology, Container Station for QNAP, ...)
+
 Import the image file : for the Synology, go to Image section, then Action > Import > Import from this DSM and select your image file.
+
 You should see the imported image
 
 ## Prepare the drivers
@@ -214,23 +218,28 @@ For example :
       * _driver files_
     * driver.json
     * run.sh
+
 Each docker container will point to one of these subfolders (integration-sony, integration-orange-tv, integration-zidoo in this example)
 For example :
 `/docker/integration-sony -> /data in the container`
+
 Recreate this folder structure, then create a shell script named `run.sh`
 ```shell
 #!/bin/sh
 pip install --no-cache-dir -r /data/requirements.txt
 python intg-sony/driver.py
 ```
+
 Replace the last line by the name of the driver subfolder
 
 Last thing : in some cases you will have to change folder permissions to be accessible by the container. Add everyone to permissions and tick apply to subfolders
+
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/2aeab183-0c75-46a0-b4ba-bc26d2ae755d)
 
 
 ## Create the containers : one container per driver
 Go to the container section and choose Create. The following describes the steps from a Synology NAS but it should be the same for the other systems
+
 Select the impage `uc-python`, name it like 'uc-<drivername>` or whatever
 
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/4d330432-8052-40da-acab-eed7cad00769)
@@ -243,11 +252,14 @@ Then the tricky part :
 * This external port number will have to be used later to register the driver into the remote
 
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3720778a-6211-45a9-a50d-8a5e923f5d1f)
+
 So for each new driver, increment the external port like in the capture above
 
 The other tricky part : we want to user driver files outside of the container, in order to easily update them without rebuilding the image.
 So we define a mounting point like in the capture below:
+
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3edb14ef-7257-4a28-8b2a-4b2cd9a89f32)
+
 Select the folder where are the files of your integration driver. And as internal mounting point, always choose /data. So all the files of your driver will be located in /data from the container point of view
 
 Click next :
@@ -258,13 +270,18 @@ Click finish and start the container. Check after the logs if something is wrong
 
 ## Register the new driver
 Now the driver(s) are running, we can register them to the remote.
+
 Normally drivers should be found through mDNS protocol by the remote but behind a container this won't work (unless you use host mode on the containers)
+
 You can use Postman (easier) or curl to POST a request to the remote
 
 ### Driver file
 In the driver folder, make a copy of `driver.json` file and name it `driver_ext.json`
+
 Then edit it and add the following driver_url entry like in the example :  "driver_url": "ws://192.168.1.200:8094/ws"
+
 => The IP address will be the IP address of your NAS hosting the container
+
 => The port number will be the external port number defined earlier for your driver
 
 Example :

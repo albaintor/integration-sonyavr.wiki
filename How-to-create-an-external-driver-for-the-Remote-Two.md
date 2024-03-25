@@ -257,6 +257,29 @@ Click finish and start the container. Check after the logs if something is wrong
 
 ## Register the new driver
 Now the driver(s) are running, we can register them to the remote.
+Normally drivers should be found through mDNS protocol by the remote but behind a container this won't work (unless you use host mode on the containers)
+You can use Postman (easier) or curl to POST a request to the remote
 
+### Driver file
+In the driver folder, make a copy of `driver.json` file and name it `driver_ext.json`
+Then edit it and add the following driver_url entry like in the example :  "driver_url": "ws://192.168.1.200:8094/ws"
+=> The IP address will be the IP address of your NAS hosting the container
+=> The port number will be the external port number defined earlier for your driver
 
+Example :
+```json
+{
+  "driver_id": "uc_zidootv_driver",
+  "driver_url": "ws://192.168.1.200:8094/ws",
+  "version": "0.0.1",
+  "min_core_api": "0.20.0",
+...
+}
+```
 
+### Register the driver
+
+Replace the 1234 pin password by the active one on the remote, as well as the IP address by the **IP of your remote**
+`curl -u web-configurator:1234 -X POST -H "Content-Type: application/json" -d @driver_ext.json http://192.168.1.100/api/intg/drivers`
+
+Don't mix up with the IPs : this last one if the IP of your remote, whereas inside the driver_ext.json it is the IP of your NAS

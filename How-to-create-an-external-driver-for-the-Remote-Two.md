@@ -9,8 +9,8 @@
 
 For your information on how I created this file : go to [Docker hub](https://hub.docker.com/_/python) and search for python images, and chose Python image with Linux Alpine which is lightweight. You have to choose Python 3.11 as the Remote Two requires this version. I clicked on the following tag :
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/38f3db42-c576-4f25-885b-742f1ffdc420)
-Which points you to the DockerFile. This file has to be modified to :
-1. Include the required modules (although it can be added later through the scripts but it will be faster to start then while including the common modules in the image)
+Which points you to the DockerFile. This file has to be modified to (the 2 last lines) :
+1. (Optional) Include the required modules : although it can be added later through the scripts but it will be faster to start the container while including the common modules in the image
 2. Modify the start command of the image : only one start command is possible in Docker, we don't want to run python directly but first install the additional modules, which depends on which driver are you going to install. We will use a shell script to launch the 2 commands (install modules then run the driver)
 
 ```dockerfile
@@ -171,6 +171,8 @@ RUN set -eux; \
 	\
 	pip --version
 
+RUN pip install pyee>=9.0 ucapi==0.1.7 ssdp~=1.3.0 httpx~=0.27.0 requests~=2.31.0
+
 CMD ["/data/run.sh"]
 ```
 ### Create the Docker image
@@ -178,4 +180,41 @@ Docker hub should be installed and run once
 Launch a DOS command prompt, go where your Dockerfile is located then :
 `docker build -t uc-python .`
 This will take some time to download the packages and build the image...
+You should see the new image in Docker Desktop :
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/ee4a8e10-92b7-4975-a57e-fb95a0082c82)
+
+## Export the Docker image to a file
+The image has been created and added to docker desktop, now it has to be exported in an archive file in order to import it on your NAS or system which will be hosting the VMs
+`docker save uc-python:latest -o ucpython`
+You will get an archive file named `ucpython`
+
+## Import the Docker image into your NAS
+Copy the previous image file into your NAS
+Launch your Container application (Container Manager for Synology, Container Station for QNAP, ...)
+Import the image file : for the Synology, go to Image section, then Action > Import > Import from this DSM and select your image file.
+You should see the imported image
+
+## Create the container : one container per driver
+Go to the container section and choose Create. The following describes the steps from a Synology NAS but it should be the same for the other systems
+Select the impage `uc-python`, name it like 'uc-<drivername>` or whatever
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/4d330432-8052-40da-acab-eed7cad00769)
+Click next
+
+Then the tricky part :
+* The internal port of the driver will always be 8092 (at least from the drivers that I developed)
+* However the external port has to be different for each driver, for ex : 8092 then 8093, 8094...
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3720778a-6211-45a9-a50d-8a5e923f5d1f)
+So for each new driver, increment the external port like in the capture above
+
+The other tricky part : we want to user driver files outside of the container, in order to easily update them without rebuilding the image.
+So we define a mounting point like in the capture below:
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3edb14ef-7257-4a28-8b2a-4b2cd9a89f32)
+Select the folder where are the files of your integration driver. And as internal mounting point, always choose /data. So all the files of your driver will be located in /data from the container point of view
+
+Click next :
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/80caaa31-0427-46b4-93c5-97e57bdb207d)
+
+
+
+
 

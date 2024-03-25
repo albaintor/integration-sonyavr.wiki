@@ -221,9 +221,11 @@ For example :
 
 Each docker container will point to one of these subfolders (integration-sony, integration-orange-tv, integration-zidoo in this example)
 For example :
-`/docker/integration-sony -> /data in the container`
+`/docker/integration-sony -> /data in the container` for the Sony driver
 
-Recreate this folder structure, then create a shell script named `run.sh`
+Grab the drivers from github and unzip them in a dedicated subfolder as in the folder structure above
+Then in each integration folder you will need to create a shell script named `run.sh` that will be executed by the container
+
 ```shell
 #!/bin/sh
 pip install --no-cache-dir -r /data/requirements.txt
@@ -240,7 +242,7 @@ Last thing : in some cases you will have to change folder permissions to be acce
 ## Create the containers : one container per driver
 Go to the container section and choose Create. The following describes the steps from a Synology NAS but it should be the same for the other systems
 
-Select the impage `uc-python`, name it like 'uc-<drivername>` or whatever
+Select the impage `uc-python`, name it like 'uc-drivername` or whatever
 
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/4d330432-8052-40da-acab-eed7cad00769)
 

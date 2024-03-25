@@ -268,6 +268,11 @@ Click next :
 
 Click finish and start the container. Check after the logs if something is wrong, the container should remained started and running if everything goes fine
 
+TIP : if the container won't start, for an unknown reason this may be due to the modules listed in requirements.txt not installed correctly although the script request them to start.
+In that case, add the following line into the run.sh script before the python command :
+`pip install module1 module2 ...`
+where module1 = each line in the requirements.txt file
+
 ## Register the new driver
 Now the driver(s) are running, we can register them to the remote.
 

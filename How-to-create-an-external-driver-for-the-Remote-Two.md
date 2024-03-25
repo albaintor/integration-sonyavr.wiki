@@ -227,7 +227,7 @@ Recreate this folder structure, then create a shell script named `run.sh`
 ```shell
 #!/bin/sh
 pip install --no-cache-dir -r /data/requirements.txt
-python intg-sony/driver.py
+python /data/intg-sony/driver.py
 ```
 
 Replace the last line by the name of the driver subfolder

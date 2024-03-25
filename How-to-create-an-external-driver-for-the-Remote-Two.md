@@ -194,15 +194,53 @@ Launch your Container application (Container Manager for Synology, Container Sta
 Import the image file : for the Synology, go to Image section, then Action > Import > Import from this DSM and select your image file.
 You should see the imported image
 
-## Create the container : one container per driver
+## Prepare the drivers
+The drivers will be stored on a NAS folder, accessible by the containers.
+For example :
+* docker
+  * integration-sony
+    * intg-sony
+      * _driver files_
+    * driver.json
+    * run.sh
+  * integration-orangetv
+    * intg-orangetv
+      * _driver files_
+    * driver.json
+    * run.sh
+  * integration-zidoo
+    * intg-zidoo
+      * _driver files_
+    * driver.json
+    * run.sh
+Each docker container will point to one of these subfolders (integration-sony, integration-orange-tv, integration-zidoo in this example)
+For example :
+`/docker/integration-sony -> /data in the container`
+Recreate this folder structure, then create a shell script named `run.sh`
+```shell
+#!/bin/sh
+pip install --no-cache-dir -r /data/requirements.txt
+python intg-sony/driver.py
+```
+Replace the last line by the name of the driver subfolder
+
+Last thing : in some cases you will have to change folder permissions to be accessible by the container. Add everyone to permissions and tick apply to subfolders
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/2aeab183-0c75-46a0-b4ba-bc26d2ae755d)
+
+
+## Create the containers : one container per driver
 Go to the container section and choose Create. The following describes the steps from a Synology NAS but it should be the same for the other systems
 Select the impage `uc-python`, name it like 'uc-<drivername>` or whatever
+
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/4d330432-8052-40da-acab-eed7cad00769)
+
 Click next
 
 Then the tricky part :
 * The internal port of the driver will always be 8092 (at least from the drivers that I developed)
 * However the external port has to be different for each driver, for ex : 8092 then 8093, 8094...
+* This external port number will have to be used later to register the driver into the remote
+
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3720778a-6211-45a9-a50d-8a5e923f5d1f)
 So for each new driver, increment the external port like in the capture above
 
@@ -212,9 +250,13 @@ So we define a mounting point like in the capture below:
 Select the folder where are the files of your integration driver. And as internal mounting point, always choose /data. So all the files of your driver will be located in /data from the container point of view
 
 Click next :
+
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/80caaa31-0427-46b4-93c5-97e57bdb207d)
 
+Click finish and start the container. Check after the logs if something is wrong, the container should remained started and running if everything goes fine
 
+## Register the new driver
+Now the driver(s) are running, we can register them to the remote.
 
 
 

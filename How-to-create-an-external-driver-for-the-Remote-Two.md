@@ -4,7 +4,8 @@
 * Install docker desktop on your PC
 
 ## Creation of the Docker Image
-The creation of the docker image has to be done only once and is independent from the updates of the integration drivers
+This step is not necessary but makes things easier when you have multiple drivers to create
+Otherwise the creation of the docker image has to be done only once and is independent from the updates of the integration drivers
 
 ### Create the following file named `DockerFile`
 
@@ -249,15 +250,18 @@ Select the impage `uc-python`, name it like 'uc-drivername` or whatever
 Click next
 
 Then the tricky part :
-* The internal port of the driver will always be 8092 (at least from the drivers that I developed)
-* However the external port has to be different for each driver, for ex : 8092 then 8093, 8094...
+* The internal port of the driver : get it from the driver.json file with e.g `"port": 8092`
+* You shouldn't have to change this value unless the container won't start (port may be used). In that case increment it until it starts (8093, 8095...)
+* The external port has to be different for each driver, for ex : 8092 then 8093, 8094...
 * This external port number will have to be used later to register the driver into the remote
+
+I highly recommend to configure the same internal and external ports, and also tu configure your containers in HOST mode instead of BRIDGE mode, because :
+* In host mode you can use device discovery
+* On some drivers host mode is necessary (LG driver needs to send magic packets over the network to turn on TV and it won't work under bridge mode)
 
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3720778a-6211-45a9-a50d-8a5e923f5d1f)
 
-So for each new driver, increment the external port like in the capture above
-
-The other tricky part : we want to user driver files outside of the container, in order to easily update them without rebuilding the image.
+The other tricky part : we want to use driver files outside of the container, in order to easily update them without rebuilding the image.
 So we define a mounting point like in the capture below:
 
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3edb14ef-7257-4a28-8b2a-4b2cd9a89f32)
@@ -278,7 +282,7 @@ where moduleN = each line in the requirements.txt file
 ## Register the new driver
 Now the driver(s) are running, we can register them to the remote.
 
-Normally drivers should be found through mDNS protocol by the remote but behind a container this won't work (unless you use host mode on the containers)
+Normally drivers should be found through mDNS protocol by the remote but not if your container is configured in bridge mode
 
 You can use Postman (easier) or curl to POST a request to the remote
 

@@ -4,15 +4,15 @@
 * Install docker desktop on your PC
 
 ## Creation of the Docker Image
-This step is not necessary but makes things easier when you have multiple drivers to create
-Otherwise the creation of the docker image has to be done only once and is independent from the updates of the integration drivers
+This step is not necessary but makes things easier when you have multiple drivers to create and also it is configured to have generated config files on the same folder as the integration : if you recreate the docker you won't loose the config files
+Otherwise the creation of the docker image has to be done only once and will be independent from the updates of the integration drivers
 
 ### Create the following file named `DockerFile`
 
 For your information on how I created this file : go to [Docker hub](https://hub.docker.com/_/python) and search for python images, and chose Python image with Linux Alpine which is lightweight. You have to choose Python 3.11 as the Remote Two requires this version. I clicked on the following tag :
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/38f3db42-c576-4f25-885b-742f1ffdc420)
 Which points you to the DockerFile. This file has to be modified to (the 2 last lines) :
-1. (Optional) Include the required modules : although it can be added later through the scripts but it will be faster to start the container while including the common modules in the image
+1. (Optional) Include the required modules : although it can be added later through the scripts but it will be faster to start the container while including the common modules in the image. Also for an unknown reason the modules from requirements.txt won't systematically be installed then you will have to add them to the command pip install <module 1> <module 2> ...
 2. Modify the start command of the image : only one start command is possible in Docker, we don't want to run python directly but first install the additional modules, which depends on which driver are you going to install. We will use a shell script to launch the 2 commands (install modules then run the driver)
 
 ```dockerfile
@@ -154,6 +154,8 @@ ENV PYTHON_SETUPTOOLS_VERSION 65.5.1
 # https://github.com/pypa/get-pip
 ENV PYTHON_GET_PIP_URL https://github.com/pypa/get-pip/raw/dbf0c85f76fb6e1ab42aa672ffca6f0a675d9ee4/public/get-pip.py
 ENV PYTHON_GET_PIP_SHA256 dfe9fd5c28dc98b5ac17979a953ea550cec37ae1b47a5116007395bfacff2ab9
+ENV UC_CONFIG_HOME /data
+ENV HOME /data
 
 RUN set -eux; \
 	\
@@ -230,6 +232,7 @@ Then in each integration folder you will need to create a shell script named `ru
 ```shell
 #!/bin/sh
 pip install --no-cache-dir -r /data/requirements.txt
+cd /data
 python /data/intg-sony/driver.py
 ```
 
@@ -250,12 +253,11 @@ Select the impage `uc-python`, name it like 'uc-drivername` or whatever
 Click next
 
 Then the tricky part :
-* The internal port of the driver : get it from the driver.json file with e.g `"port": 8092`
-* You shouldn't have to change this value unless the container won't start (port may be used). In that case increment it until it starts (8093, 8095...)
-* The external port has to be different for each driver, for ex : 8092 then 8093, 8094...
-* This external port number will have to be used later to register the driver into the remote
+* Use host mode instead of bridge mode, no need to configure port mapping then
+* The port of the driver : get it from the driver.json file with e.g `"port": 8092` and change it so that it will be unique
+* If startup fails, it may be due to a duplicate port used, then increment it until it starts (8093, 8095...)
 
-I highly recommend to configure the same internal and external ports, and also tu configure your containers in HOST mode instead of BRIDGE mode, because :
+I highly recommend to configure to configure your containers in HOST mode instead of BRIDGE mode, because :
 * In host mode you can use device discovery
 * On some drivers host mode is necessary (LG driver needs to send magic packets over the network to turn on TV and it won't work under bridge mode)
 
@@ -293,7 +295,7 @@ Then edit it and add the following driver_url entry like in the example :  "driv
 
 => The IP address will be the IP address of your NAS hosting the container
 
-=> The port number will be the external port number defined earlier for your driver
+=> The port number will be the port number defined earlier for your driver
 
 Example :
 ```json

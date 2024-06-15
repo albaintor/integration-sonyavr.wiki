@@ -318,3 +318,7 @@ Replace the 1234 pin password by the active one on the remote, as well as the IP
 Don't mix up with the IPs : this last one if the IP of your remote, whereas inside the driver_ext.json it is the IP of your NAS
 
 Then you should see the new integration in your web configurator in the integration section. You can then start the setup workflow.
+
+You can as many external integrations as you want, here is my list : it consumes very little cpu and memory
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/27052f40-3e21-43a1-b141-74e0d8c8d830)
+

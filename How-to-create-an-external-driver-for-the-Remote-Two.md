@@ -316,3 +316,5 @@ Replace the 1234 pin password by the active one on the remote, as well as the IP
 `curl -u web-configurator:1234 -X POST -H "Content-Type: application/json" -d @driver_ext.json http://192.168.1.100/api/intg/drivers`
 
 Don't mix up with the IPs : this last one if the IP of your remote, whereas inside the driver_ext.json it is the IP of your NAS
+
+Then you should see the new integration in your web configurator in the integration section. You can then start the setup workflow.

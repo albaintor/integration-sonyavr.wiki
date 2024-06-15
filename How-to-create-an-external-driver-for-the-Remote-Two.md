@@ -251,11 +251,14 @@ Select the impage `uc-python`, name it like 'uc-drivername` or whatever
 ![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/4d330432-8052-40da-acab-eed7cad00769)
 
 Click next
+![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/4bd6abe8-ce67-4ba0-9623-8ce374107e8d)
+<img width="422" alt="image" src="https://github.com/albaintor/integration-sonyavr/assets/118518828/ca91eb47-c3e7-495a-a676-5b9576f72ca6">
 
-Then the tricky part :
-* Use host mode instead of bridge mode, no need to configure port mapping then
-* The port of the driver : get it from the driver.json file with e.g `"port": 8092` and change it so that it will be unique
-* If startup fails, it may be due to a duplicate port used, then increment it until it starts (8093, 8095...)
+* Select host mode instead of bridge mode (no need to configure port mapping between the host and the VM in that case)
+* The port of the driver : it must match the port number from the driver.json file of the integration with e.g `"port": 8092` and change it so that it will be unique. You can change it in the json (and here) so that it will be unique if you have other external integrations
+<img width="315" alt="image" src="https://github.com/albaintor/integration-sonyavr/assets/118518828/fe73922a-36ff-48e0-ab07-3edaa2032a19">
+
+* If startup fails, it may be due to a duplicate port used, then increment it (in both container and json) until it starts (8093, 8095...)
 
 I highly recommend to configure to configure your containers in HOST mode instead of BRIDGE mode, because :
 * In host mode you can use device discovery

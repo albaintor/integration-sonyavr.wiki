@@ -264,8 +264,6 @@ I highly recommend to configure to configure your containers in HOST mode instea
 * In host mode you can use device discovery
 * On some drivers host mode is necessary (LG driver needs to send magic packets over the network to turn on TV and it won't work under bridge mode)
 
-![image](https://github.com/albaintor/integration-sonyavr/assets/118518828/3720778a-6211-45a9-a50d-8a5e923f5d1f)
-
 The other tricky part : we want to use driver files outside of the container, in order to easily update them without rebuilding the image.
 So we define a mounting point like in the capture below:
 

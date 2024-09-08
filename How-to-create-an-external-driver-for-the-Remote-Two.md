@@ -22,7 +22,7 @@ Which points you to the DockerFile. This file has to be modified to (the 2 last 
 # PLEASE DO NOT EDIT IT DIRECTLY.
 #
 
-FROM alpine:3.19
+FROM alpine:latest
 
 # ensure local python is preferred over distribution python
 ENV PATH /usr/local/bin:$PATH
@@ -39,7 +39,7 @@ RUN set -eux; \
 	;
 
 ENV GPG_KEY A035C8C19219BA821ECEA86B64E628F8D684696D
-ENV PYTHON_VERSION 3.11.8
+ENV PYTHON_VERSION 3.11.9
 
 RUN set -eux; \
 	\
@@ -175,7 +175,7 @@ RUN set -eux; \
 	\
 	pip --version
 
-RUN pip install pyee>=9.0 ucapi==0.1.7 ssdp~=1.3.0 httpx~=0.27.0 requests~=2.31.0
+RUN pip install pyee>=12.0.0 ucapi==0.2.0 ssdp~=1.3.0 httpx~=0.27.0 requests~=2.31.0
 
 CMD ["/data/run.sh"]
 ```
